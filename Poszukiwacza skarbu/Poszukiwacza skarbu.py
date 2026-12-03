@@ -1,4 +1,5 @@
 import random
+import msvcrt
 
 
 def utworz_plansze(rozmiar_planszy):
@@ -27,13 +28,24 @@ def wyswietlanie_planszy(
 
 
 def wybor_gracza():
+    kierunki = {
+        "H": "w",  # góra
+        "P": "s",  # dół
+        "K": "a",  # lewo
+        "M": "d",  # prawo
+    }
+
+    print("Twój ruch: ↑ ↓ ← → | p — podpowiedź", flush=True)
+
     while True:
-        wybor = input("Twój ruch w/a/s/d lub p (podpowiedź): ").strip().lower()
+        klawisz = msvcrt.getwch()
 
-        if wybor in ("w", "a", "s", "d", "p"):
-            return wybor
-
-        print("Wpisałeś nie poprawna wartość!")
+        if klawisz in ("\x00", "\xe0"):
+            kod_strzalki = msvcrt.getwch()
+            if kod_strzalki in kierunki:
+                return kierunki[kod_strzalki]
+        elif klawisz.lower() == "p":
+            return "p"
 
 
 def ruch_gracz(wybor_gracza, pozycja_gracza, plansza):
@@ -96,14 +108,16 @@ def wybierz_poziom_trudnosci():
         print("Wpisz poprawną opcję od 1 do 4.")
 
     while True:
-        wybor_limitu = input("Podaj limit ruchów(1-99): ").strip()
+        wybor_limitu = input(
+            f"Podaj limit ruchów(1-{rozmiar_planszy **2 -2}): "
+        ).strip()
         try:
             limit_ruchow = int(wybor_limitu)
         except ValueError:
             print("Wpisz liczbę całkowitą.")
             continue
 
-        if 1 <= limit_ruchow <= 99:
+        if 1 <= limit_ruchow <= rozmiar_planszy**2 - 2:
             break
 
         print("Limit musi być od 1 do 99.")
@@ -177,10 +191,16 @@ def rozegraj_runde(rozmiar_planszy, limit_ruchow, liczba_pulapek):
 
         if pozycja_gracza == pozycja_skarbu:
             print("Wygrałeś!")
+            pokaz_pulapki_po_rundzie(
+                plansza, rozmiar_planszy, odwiedzone_pola, pozycje_pulapek
+            )
             return
 
         if licznik_ruchow >= limit_ruchow:
             print("Przegrałeś! Skończyły się ruchy.")
+            pokaz_pulapki_po_rundzie(
+                plansza, rozmiar_planszy, odwiedzone_pola, pozycje_pulapek
+            )
             return
 
         odleglosc_przed = oblicz_odleglosc(stara_pozycja, pozycja_skarbu)
@@ -214,6 +234,15 @@ def wylosuj_pulapke(plansza, pozycja_skarbu, liczba_pulapek):
         mozliwe_pola.remove(wylosowane_pole)
 
     return miejsca_pulapki
+
+
+def pokaz_pulapki_po_rundzie(
+    plansza, rozmiar_planszy, odwiedzone_pola, pozycja_pulapki
+):
+    print("\nPlansza po rundzie (X = pułapka):")
+    wyswietlanie_planszy(
+        plansza, None, rozmiar_planszy, odwiedzone_pola, pozycja_pulapki
+    )
 
 
 if __name__ == "__main__":
