@@ -12,12 +12,19 @@ def utworz_plansze(rozmiar_planszy):
 
 
 def wyswietlanie_planszy(
-    plansza, pozycja_gracza, rozmiar_planszy, odwiedzone_pola, odkryte_pulapki
+    plansza,
+    pozycja_gracza,
+    rozmiar_planszy,
+    odwiedzone_pola,
+    odkryte_pulapki,
+    pozycja_skarbu=None,
 ):
     for start in range(0, len(plansza), rozmiar_planszy):
         for pole in plansza[start : start + rozmiar_planszy]:
             if pole == pozycja_gracza:
                 print(f"G", end="  ")
+            elif pole == pozycja_skarbu:
+                print(f"S", end="  ")
             elif pole in odkryte_pulapki:
                 print("X", end=" ")
             elif pole in odwiedzone_pola:
@@ -192,14 +199,22 @@ def rozegraj_runde(rozmiar_planszy, limit_ruchow, liczba_pulapek):
         if pozycja_gracza == pozycja_skarbu:
             print("Wygrałeś!")
             pokaz_pulapki_po_rundzie(
-                plansza, rozmiar_planszy, odwiedzone_pola, pozycje_pulapek
+                plansza,
+                rozmiar_planszy,
+                odwiedzone_pola,
+                pozycje_pulapek,
+                pozycja_skarbu,
             )
             return
 
         if licznik_ruchow >= limit_ruchow:
             print("Przegrałeś! Skończyły się ruchy.")
             pokaz_pulapki_po_rundzie(
-                plansza, rozmiar_planszy, odwiedzone_pola, pozycje_pulapek
+                plansza,
+                rozmiar_planszy,
+                odwiedzone_pola,
+                pozycje_pulapek,
+                pozycja_skarbu,
             )
             return
 
@@ -237,11 +252,11 @@ def wylosuj_pulapke(plansza, pozycja_skarbu, liczba_pulapek):
 
 
 def pokaz_pulapki_po_rundzie(
-    plansza, rozmiar_planszy, odwiedzone_pola, pozycja_pulapki
+    plansza, rozmiar_planszy, odwiedzone_pola, pozycja_pulapki, pozycja_skarbu
 ):
     print("\nPlansza po rundzie (X = pułapka):")
     wyswietlanie_planszy(
-        plansza, None, rozmiar_planszy, odwiedzone_pola, pozycja_pulapki
+        plansza, None, rozmiar_planszy, odwiedzone_pola, pozycja_pulapki, pozycja_skarbu
     )
 
 
